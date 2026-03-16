@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>书签管理器</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>书签管理器</h1>
+
+        <div class="add-form">
+            <h2>添加新书签</h2>
+            <form action="{{ url_for('add_bookmark') }}" method="post">
+                <div class="form-group">
+                    <label for="title">标题</label>
+                    <input type="text" id="title" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label for="url">URL</label>
+                    <input type="url" id="url" name="url" required>
+                </div>
+                <div class="form-group">
+                    <label for="tags">标签（多个用逗号分隔）</label>
+                    <input type="text" id="tags" name="tags" placeholder="例如：技术, Python, 学习">
+                </div>
+                <button type="submit" class="btn btn-primary">添加书签</button>
+            </form>
+        </div>
+
+        <div class="search-section">
+            <form action="{{ url_for('index') }}" method="get">
+                <input type="text" name="q" placeholder="搜索书签..." value="{{ search_query }}">
+                <button type="submit" class="btn btn-secondary">搜索</button>
+                {% if search_query %}
+                    <a href="{{ url_for('index') }}" class="btn btn-link">清除搜索</a>
+                {% endif %}
+            </form>
+        </div>
+
+        <div class="bookmarks-list">
+            <h2>
+                {% if search_query %}
+                    搜索结果（{{ bookmarks|length }} 个）
+                {% else %}
+                    所有书签（{{ bookmarks|length }} 个）
+                {% endif %}
+            </h2>
+
+            {% if bookmarks %}
+                <div class="bookmarks">
+                    {% for bookmark in bookmarks %}
+                        <div class="bookmark-card">
+                            <div class="bookmark-header">
+                                <h3><a href="{{ url_for('visit_bookmark', bookmark_id=bookmark.id) }}" target="_blank">{{ bookmark.title }}</a></h3>
+                                <form action="{{ url_for('delete_bookmark', bookmark_id=bookmark.id) }}" method="post" class="delete-form">
+                                    <button type="submit" class="btn btn-delete" onclick="return confirm('确定要删除这个书签吗？')">删除</button>
+                                </form>
+                            </div>
+                            <div class="bookmark-url">{{ bookmark.url }}</div>
+                            {% if bookmark.tags %}
+                                <div class="bookmark-tags">
+                                    {% for tag in bookmark.tags %}
+                                        <span class="tag">{{ tag }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="bookmark-meta">
+                                <span class="bookmark-time">添加于 {{ bookmark.created_at }}</span>
+                                <span class="bookmark-visits">访问了 {{ bookmark.visit_count or 0 }} 次</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty-message">
+                    {% if search_query %}
+                        没有找到匹配的书签。
+                    {% else %}
+                        还没有书签，快添加一个吧！
+                    {% endif %}
+                </p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
